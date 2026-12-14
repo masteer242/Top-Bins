@@ -170,8 +170,11 @@ function reveal(p, match, tier, share, crowd, guess, timedOut) {
   }
   const all = parsePrompt(p).map((a) => ({ a, s: shareFor(p, a, crowd) })).sort((x, y) => y.s - x.s);
   $("vCommon").textContent = all.slice(0, 3).map((x) => x.a.name).join(", ");
-  const rare = all.filter((x) => x.a.key !== match?.key).slice(-6);
-  $("vRare").textContent = rare.length ? rare[Math.floor(Math.random() * rare.length)].a.name : "—";
+  // Only suggest genuinely rare answers (Screamer or better). If a prompt has none, show its rarest answer.
+  const others = all.filter((x) => x.a.key !== match?.key);
+  const rare = others.filter((x) => rateAnswer(p, x.a, crowd).tier.pts >= 60);
+  const pick = rare.length ? rare[Math.floor(Math.random() * rare.length)] : others[others.length - 1];
+  $("vRare").textContent = pick ? pick.a.name : "—";
   $("next").textContent = idx + 1 >= prompts.length ? "Full time →" : "Next prompt →";
   $("next").focus();
 }
