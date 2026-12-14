@@ -282,7 +282,7 @@ export class Room extends DurableObject {
         continue;
       }
       const answer = parsePrompt(prompt).find((a) => a.key === x.shot.key);
-      const share = shareFor(answer, s.stats);
+      const share = shareFor(prompt, answer, s.stats);
       const shot = SHOTS[tierFor(share).name];
       x.points += shot.pts;
       x.last = { ...shot, answer: x.shot.name, pct: Math.round(share * 1000) / 10 };

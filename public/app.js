@@ -138,7 +138,7 @@ function shoot(timedOut = false, passed = false) {
   clearInterval(timer);
   const crowd = crowdFor(p, match?.key);
   let tier = MISS, share = 0;
-  if (match) { share = shareFor(match, crowd); tier = tierFor(share); }
+  if (match) { share = shareFor(p, match, crowd); tier = tierFor(share); }
   results.push({ id: p.id, q: p.q, guess, name: match?.name || null, tier: tier.name, pts: tier.pts, emoji: tier.emoji });
   $("liveScore").textContent = results.reduce((a, r) => a + r.pts, 0);
   reveal(p, match, tier, share, crowd, guess, timedOut);
@@ -168,7 +168,7 @@ function reveal(p, match, tier, share, crowd, guess, timedOut) {
     $("vGuess").textContent = guess ? `"${guess}" — not on our list` : timedOut ? "Out of time!" : "Passed";
     $("vShare").textContent = "";
   }
-  const all = parsePrompt(p).map((a) => ({ a, s: shareFor(a, crowd) })).sort((x, y) => y.s - x.s);
+  const all = parsePrompt(p).map((a) => ({ a, s: shareFor(p, a, crowd) })).sort((x, y) => y.s - x.s);
   $("vCommon").textContent = all.slice(0, 3).map((x) => x.a.name).join(", ");
   const rare = all.filter((x) => x.a.key !== match?.key).slice(-6);
   $("vRare").textContent = rare.length ? rare[Math.floor(Math.random() * rare.length)].a.name : "—";
