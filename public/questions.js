@@ -8,7 +8,7 @@ export const PROMPTS = [
     id: "wc-winners",
     q: "Name a country that has won the men's World Cup",
     answers: [
-      "Brazil|5", "Germany|4|West Germany", "Argentina|5", "Italy|4", "France|4",
+      "Brazil|5", "Germany|5|West Germany", "Argentina|5", "Italy|4", "France|5",
       "Spain|5", "England|3", "Uruguay|2",
     ],
   },
