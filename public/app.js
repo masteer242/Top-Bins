@@ -1,5 +1,5 @@
 import {
-  dayNumber, promptsForDay, randomPrompts, matchAnswer, parsePrompt,
+  dayNumber, promptsForDay, randomPrompts, matchAnswer, parsePrompt, isAmbiguous,
   shareFor, rateAnswer, TIERS, MISS, LAUNCH,
 } from "/questions.js";
 
@@ -130,7 +130,7 @@ function shoot(timedOut = false, passed = false) {
     const el = $("answer");
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
     $("vGuess").textContent = "";
-    flashHint(`"${guess}" isn't on our list. Try another.`);
+    flashHint(isAmbiguous(p, guess) ? `More than one answer matches "${guess}". Be more specific.` : `"${guess}" isn't on our list. Try another.`);
     return;
   }
 

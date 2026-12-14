@@ -2,7 +2,7 @@
 // and runs online Penalty Shootout rooms over WebSockets (Room).
 import { DurableObject } from "cloudflare:workers";
 import {
-  PROMPTS, dayNumber, promptsForDay, matchAnswer, parsePrompt, rateAnswer,
+  PROMPTS, dayNumber, promptsForDay, matchAnswer, parsePrompt, rateAnswer, isAmbiguous,
   SHOTS, SAVED, MISSED, PARTY,
 } from "../public/questions.js";
 
@@ -186,7 +186,7 @@ export class Room extends DurableObject {
     if (msg.t === "shoot" && s.phase === "shooting" && p.lives > 0 && !p.shot) {
       const prompt = PROMPTS.find((x) => x.id === s.promptId);
       const match = matchAnswer(prompt, msg.text);
-      if (!match) { ws.send(JSON.stringify({ t: "nope", text: String(msg.text || "").slice(0, 60) })); return; }
+      if (!match) { ws.send(JSON.stringify({ t: "nope", text: String(msg.text || "").slice(0, 60), ambiguous: isAmbiguous(prompt, msg.text) })); return; }
       p.shot = { key: match.key, name: match.name };
       const alive = s.players.filter((x) => x.lives > 0);
       if (alive.every((x) => x.shot)) await this.resolveRound();

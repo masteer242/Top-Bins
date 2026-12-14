@@ -80,7 +80,7 @@ function connect(c) {
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (m.t === "state") render(m.s);
-    else if (m.t === "nope") nope(m.text);
+    else if (m.t === "nope") nope(m.text, m.ambiguous);
     else if (m.t === "error") { leave(false); openParty(code); $("pErr").textContent = m.msg; }
   };
   ws.onclose = () => {
@@ -199,11 +199,11 @@ function startClock() {
   tick = setInterval(run, 100);
 }
 
-function nope(text) {
+function nope(text, ambiguous) {
   const el = $("pAns");
   el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
   el.value = "";
-  el.placeholder = `"${text}" isn't on the list. Try again!`;
+  el.placeholder = ambiguous ? `More than one answer matches "${text}". Be more specific!` : `"${text}" isn't on the list. Try again!`;
   setTimeout(() => { el.placeholder = "Pick your spot…"; }, 2000);
 }
 

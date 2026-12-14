@@ -29,6 +29,15 @@ Create a room, share the 4-letter code or invite link, and up to 10 friends join
 - Counts live in a Durable Object with SQLite (free plan), the same setup as Manager Career 27.
 - Until a prompt has 30 players, rarity is a blend of real counts and the starting guesses in `questions.js`.
 
+## Question bank
+About 240 prompts and 7,700 accepted answers, so the daily game runs for over a month before a prompt repeats.
+- `public/questions.js`: the core hand-written prompts, plus the code that generates the rest.
+- `public/data/players.js`: about 470 players (nationality, position, clubs). It generates "played for X", "played for both X and Y", nationality, "played in the Premier League" and position prompts.
+- `public/data/clubs.js`: club and nationality codes used by the player table.
+- `public/data/lists.js` and `lists2.js`: winners lists, famous squads, clubs by country, managers by club and general football prompts.
+
+Surnames are accepted automatically for prompts about people. If two answers share a name, it goes to the better-known one; if they're equally known, the player is asked to be more specific.
+
 ## Adding questions
 Add an object to `PROMPTS` in `public/questions.js`. Each answer is `"Name|popularity|alias|alias"`, with popularity from 5 (Tap-in: everyone says it) down to 0 (Top Bins: almost nobody).
 

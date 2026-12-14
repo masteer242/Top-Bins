@@ -4,7 +4,12 @@
 // 5 Tap-in (everyone says it), 4 Header, 3 Volley, 2 Screamer, 1 Bicycle Kick, 0 Top Bins (almost nobody).
 // Once enough people have played, real crowd counts take over from these guesses.
 
-export const PROMPTS = [
+import { PLAYERS } from "./data/players.js";
+import { CLUBS, NATIONS, POSITIONS } from "./data/clubs.js";
+import { LISTS } from "./data/lists.js";
+import { LISTS2, ENGLISH_LEAGUE_CLUBS } from "./data/lists2.js";
+
+const BASE = [
   // ---------- Closed lists: only so many right answers exist ----------
   {
     id: "wc-winners",
@@ -519,6 +524,94 @@ export const PROMPTS = [
   },
 ];
 
+
+// ---------------- Generated prompts ----------------
+// Built from the player table (players.js) and the English club list (lists2.js).
+function buildGenerated() {
+  const players = PLAYERS.trim().split("\n").map((line) => {
+    const [names, fame, nat, pos, clubs = ""] = line.split(";");
+    const [name, ...aliases] = names.split("|");
+    return {
+      name, aliases, fame: Number(fame), nat, pos,
+      clubs: clubs.trim().split(/\s+/).filter(Boolean).map((c) => ({ code: c.replace("*", ""), star: c.endsWith("*") })),
+    };
+  });
+  const row = (p, pop) => [p.name, Math.max(0, Math.min(5, pop)), ...p.aliases].join("|");
+  const out = [];
+
+  // "Name a player who has played for X"
+  for (const [code, label] of Object.entries(CLUBS)) {
+    const list = players.filter((p) => p.clubs.some((c) => c.code === code));
+    if (list.length < 10) continue;
+    const clubName = label.split("|")[0];
+    out.push({
+      id: `played-${code.toLowerCase()}`, people: true,
+      q: `Name a player who has played for ${clubName}`,
+      answers: list.map((p) => row(p, p.clubs.find((c) => c.code === code).star ? p.fame : p.fame - 2)),
+    });
+  }
+  // "Name a French footballer"
+  for (const [code, adj] of Object.entries(NATIONS)) {
+    const list = players.filter((p) => p.nat === code);
+    if (list.length < 8) continue;
+    out.push({
+      id: `nation-${code.toLowerCase()}`, people: true,
+      q: `Name a famous ${adj} men's footballer`,
+      answers: list.map((p) => row(p, p.fame)),
+    });
+  }
+  // "Name a famous goalkeeper"
+  for (const [code, word] of Object.entries(POSITIONS)) {
+    out.push({
+      id: `position-${code.toLowerCase()}`, people: true,
+      q: `Name a famous ${word} (men's game, any era)`,
+      answers: players.filter((p) => p.pos === code).map((p) => row(p, p.fame)),
+    });
+  }
+  // "Name a player who has played for both X and Y"
+  const codes = Object.keys(CLUBS);
+  for (let i = 0; i < codes.length; i++) {
+    for (let j = i + 1; j < codes.length; j++) {
+      const [a, b] = [codes[i], codes[j]];
+      const list = players.filter((p) => p.clubs.some((c) => c.code === a) && p.clubs.some((c) => c.code === b));
+      if (list.length < 9) continue;
+      const [na, nb] = [CLUBS[a].split("|")[0], CLUBS[b].split("|")[0]];
+      out.push({
+        id: `both-${a.toLowerCase()}-${b.toLowerCase()}`, people: true,
+        q: `Name a player who has played for both ${na} and ${nb}`,
+        answers: list.map((p) => row(p, p.fame)),
+      });
+    }
+  }
+  // "Name a Brazilian player who has played in the Premier League"
+  const ENGLISH = new Set(["ARS", "AVL", "CHE", "EVE", "LIV", "MCI", "MUN", "NEW", "TOT", "WHU", "LEE", "LEI", "SOU",
+    "BLB", "FUL", "CRY", "BHA", "WOL", "NFO", "BOU", "BRE", "SUN", "MID", "STK", "WBA", "NOR", "WAT", "BOL", "POM",
+    "QPR", "BIR", "IPS"]);
+  for (const [code, adj] of Object.entries(NATIONS)) {
+    if (["ENG", "SCO", "WAL", "NIR", "IRL"].includes(code)) continue;
+    const list = players.filter((p) => p.nat === code && p.clubs.some((c) => ENGLISH.has(c.code)));
+    if (list.length < 8) continue;
+    out.push({
+      id: `pl-nation-${code.toLowerCase()}`, people: true,
+      q: `Name a ${adj} player who has played in the Premier League`,
+      answers: list.map((p) => row(p, p.fame)),
+    });
+  }
+  // "Name a club with 'United' in its name"
+  for (const word of ["United", "City", "Town", "Rovers", "Athletic", "Wanderers", "County", "Albion"]) {
+    const re = new RegExp(`\\b${word}\\b`);
+    const list = ENGLISH_LEAGUE_CLUBS.filter((r) => re.test(r.split("|")[0]));
+    out.push({
+      id: `club-word-${word.toLowerCase()}`,
+      q: `Name an English league club (past or present) with '${word}' in its full name`,
+      answers: list,
+    });
+  }
+  return out;
+}
+
+export const PROMPTS = [...BASE, ...LISTS, ...LISTS2, ...buildGenerated()];
+
 // ---- Shared helpers (used by the page and by the server) ----
 
 export function normalise(s) {
@@ -528,21 +621,46 @@ export function normalise(s) {
     .replace(/&/g, " and ")
     .replace(/['’`.]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
-    .replace(/\b(the|fc|afc|cf|sc)\b/g, " ")
+    .replace(/\b(the|fc|cf|sc)\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
 // Turns "Name|pop|alias" strings into objects. Done once per prompt.
+// For prompts about people, the surname (and everything after the first name) is accepted too.
+// If two answers in the same prompt share a form (e.g. "Ronaldo"), it goes to the better-known one;
+// if they are equally well known, neither gets it.
+const SURNAME_STOP = new Set(["junior", "jr", "filho", "neto", "silva", "santos"]);
 export function parsePrompt(p) {
   if (p._parsed) return p._parsed;
   const list = p.answers.map((row) => {
     const [name, pop, ...aliases] = row.split("|");
     const key = normalise(name).replace(/ /g, "-");
     const forms = [name, ...aliases].map(normalise).filter(Boolean);
+    if (p.people) {
+      const words = normalise(name).split(" ");
+      if (words.length > 1) {
+        const rest = words.slice(1).join(" ");
+        if (rest.length >= 3) forms.push(rest);
+        const last = words[words.length - 1];
+        if (last.length >= 3 && !SURNAME_STOP.has(last)) forms.push(last);
+      }
+    }
     const n = Number(pop);
-    return { key, name, pop: Number.isFinite(n) ? n : 1, forms };
+    return { key, name, pop: Number.isFinite(n) ? n : 1, forms: [...new Set(forms)] };
   });
+  const owners = new Map();
+  for (const a of list) for (const f of a.forms) {
+    if (!owners.has(f)) owners.set(f, []);
+    owners.get(f).push(a);
+  }
+  for (const [f, as] of owners) {
+    if (as.length < 2) continue;
+    const top = Math.max(...as.map((a) => a.pop));
+    const winners = as.filter((a) => a.pop === top);
+    for (const a of as) if (!(winners.length === 1 && a === winners[0])) a.forms = a.forms.filter((x) => x !== f);
+    if (winners.length > 1) (p._ambiguous ||= new Set()).add(f);
+  }
   p._parsed = list;
   return list;
 }
@@ -560,6 +678,12 @@ function lev(a, b) {
     prev = cur;
   }
   return prev[n];
+}
+
+// True when a guess is a name shared by several equally well-known answers (e.g. "Silva").
+export function isAmbiguous(prompt, guess) {
+  parsePrompt(prompt);
+  return !!prompt._ambiguous && prompt._ambiguous.has(normalise(guess));
 }
 
 // Finds the answer a guess matches, allowing small typos. Returns the answer object or null.
