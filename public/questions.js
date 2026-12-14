@@ -754,7 +754,10 @@ export const MISS = { name: "Off Target", pts: 0, colour: "#f87171", emoji: "ðŸŸ
 // divided by the total for that prompt. So a "2" in a short list (World Cup winners) is still
 // fairly common, while a "2" in a huge list (German clubs) is properly rare.
 const WEIGHT = { 5: 100, 4: 30, 3: 10, 2: 3, 1: 1, 0: 0.3 };
-export const WARMUP = 30; // players needed before crowd counts fully take over
+// How much the starting guesses count, measured in players. Real answers take over gradually:
+// after 1,000 plays of a prompt, real counts and starting guesses weigh the same; after 10,000 the crowd decides.
+// This stops a handful of early players (including yourself) from making an obscure answer look common.
+export const PRIOR = 1000;
 
 function seedShare(prompt, answer) {
   const list = parsePrompt(prompt);
@@ -762,14 +765,12 @@ function seedShare(prompt, answer) {
   return (WEIGHT[answer.pop] ?? 1) / prompt._total;
 }
 
-// share = how many players gave this answer (0..1). Blends the starting guess with real counts.
+// share = how many players gave this answer (0..1), blending real counts with the starting guess.
 export function shareFor(prompt, answer, stats) {
   const seed = seedShare(prompt, answer);
   const players = stats?.players || 0;
-  if (!players) return seed;
-  const real = (stats.counts?.[answer.key] || 0) / players;
-  const w = Math.min(1, players / WARMUP);
-  return w * real + (1 - w) * seed;
+  const count = stats?.counts?.[answer.key] || 0;
+  return (count + PRIOR * seed) / (players + PRIOR);
 }
 
 // ---- Penalty Shootout (online party mode) ----

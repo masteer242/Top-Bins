@@ -111,12 +111,10 @@ function startTimer() {
   timer = setInterval(tick, 100);
 }
 
-function crowdFor(p, ownKey) {
-  // Count this player's own answer in, so the very first player still gets a sensible share.
-  const s = stats[p.id] || { players: 0, counts: {} };
-  const counts = { ...s.counts };
-  if (ownKey) counts[ownKey] = (counts[ownKey] || 0) + 1;
-  return { players: s.players + 1, counts };
+// Crowd numbers for a prompt, from players before you. Your own answer is not counted,
+// so being early never makes an obscure answer look common.
+function crowdFor(p) {
+  return stats[p.id] || { players: 0, counts: {} };
 }
 
 function shoot(timedOut = false, passed = false) {
@@ -136,7 +134,7 @@ function shoot(timedOut = false, passed = false) {
 
   locked = true;
   clearInterval(timer);
-  const crowd = crowdFor(p, match?.key);
+  const crowd = crowdFor(p);
   let tier = MISS, share = 0;
   if (match) ({ share, tier } = rateAnswer(p, match, crowd));
   results.push({ id: p.id, q: p.q, guess, name: match?.name || null, tier: tier.name, pts: tier.pts, emoji: tier.emoji });
