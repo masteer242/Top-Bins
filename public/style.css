@@ -127,3 +127,49 @@ h1, h2, .big, .vname, .clock, .rating { font-family: "Bebas Neue", Impact, sans-
   .prompt h2 { font-size: 34px; }
   .others { grid-template-columns: 1fr; }
 }
+
+/* ---- Penalty Shootout ---- */
+.btn.party { background: linear-gradient(90deg, #f5d90a, #fb923c); color: #1b1a05; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pill { font-size: 11px; background: #1b1a05; color: var(--accent); padding: 3px 7px; border-radius: 999px; letter-spacing: 0.08em; }
+.ptitle { flex: 1; text-align: center; white-space: nowrap; font-size: 22px !important; font-family: "Bebas Neue", Impact, sans-serif; font-size: 24px; letter-spacing: 0.06em; }
+.code { font-weight: 800; color: var(--accent); min-width: 44px; text-align: right; letter-spacing: 0.1em; }
+.field { width: 100%; padding: 14px; font: inherit; font-size: 17px; border-radius: 12px; border: 2px solid var(--line); background: rgba(0,0,0,0.35); color: var(--chalk); outline: none; }
+.field:focus { border-color: var(--accent); }
+.code-in { text-transform: uppercase; letter-spacing: 0.3em; font-weight: 800; text-align: center; }
+.err { color: var(--red); margin: 0; min-height: 1em; font-size: 14px; }
+.bigcode { font-family: "Bebas Neue", Impact, sans-serif; font-size: 84px; letter-spacing: 0.15em; color: var(--accent); line-height: 1; margin: 6px 0 12px; }
+.centre-t { text-align: center; }
+.plist { display: grid; gap: 6px; margin-top: 10px; }
+.pl { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,0.06); }
+.pl .nm { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl.out { opacity: 0.45; }
+.pl.me { outline: 2px solid rgba(245,217,10,0.5); }
+.pl .hearts { letter-spacing: 1px; font-size: 14px; }
+.pl .pts { font-weight: 800; color: var(--accent); min-width: 36px; text-align: right; }
+.pl .st { font-size: 13px; color: var(--muted); }
+.pl .st.ok { color: #34d399; font-weight: 800; }
+.host { font-size: 11px; background: var(--accent); color: #111; padding: 2px 6px; border-radius: 6px; font-weight: 800; }
+#pForm { display: grid; gap: 10px; }
+#pAns { width: 100%; padding: 16px; font: inherit; font-size: 19px; border-radius: 12px; border: 2px solid var(--line); background: rgba(0,0,0,0.35); color: var(--chalk); outline: none; }
+#pAns:focus { border-color: var(--accent); }
+#pAns.shake { animation: shake 0.3s; border-color: var(--red); }
+#pBar { height: 100%; width: 100%; background: var(--accent); transform-origin: left; }
+#pBar.low { background: var(--red); }
+.locked { text-align: center; padding: 14px; border-radius: 12px; background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.5); font-weight: 600; }
+.smallq { font-size: 30px !important; }
+
+.goals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.gcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; opacity: 0; animation: fade 0.3s ease forwards; }
+.gcard .who { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard .ans { font-size: 13px; color: var(--muted); min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard .res { font-family: "Bebas Neue", Impact, sans-serif; font-size: 22px; letter-spacing: 0.03em; margin-top: 2px; }
+.gcard .res.good { color: var(--accent); }
+.gcard .res.bad { color: var(--red); }
+.gcard .res.saved { color: #60a5fa; }
+.gcard svg { width: 100%; height: auto; display: block; }
+.gcard .sball { transition: transform 0.9s cubic-bezier(.2,.7,.3,1); }
+.gcard .sball.slow { transition-duration: 1.6s; transition-timing-function: cubic-bezier(.3,.1,.4,1); }
+.gcard .keeper { transition: transform 0.7s ease-out; transform-origin: 60px 52px; }
+.gcard .hit { animation: flash 0.5s ease 0.55s 2; }
+@keyframes flash { 50% { stroke: var(--accent); stroke-width: 4; } }
+.win { color: var(--accent); }

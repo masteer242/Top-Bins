@@ -523,6 +523,20 @@ export function shareFor(answer, stats) {
   return w * real + (1 - w) * seed;
 }
 
+// ---- Penalty Shootout (online party mode) ----
+// Each rarity tier becomes a type of penalty. Rarer answer = better penalty = more points.
+export const SHOTS = {
+  "Top Bins": { name: "Panenka", pts: 100, spot: "panenka" },
+  "Bicycle Kick": { name: "In off the crossbar", pts: 80, spot: "bar" },
+  "Screamer": { name: "Top corner", pts: 60, spot: "top" },
+  "Volley": { name: "In off the post", pts: 40, spot: "post" },
+  "Header": { name: "Bottom corner", pts: 25, spot: "bottom" },
+  "Tap-in": { name: "Down the middle", pts: 10, spot: "middle" },
+};
+export const SAVED = { name: "Saved!", pts: 0, spot: "saved" }; // same answer as someone else this round
+export const MISSED = { name: "Missed!", pts: 0, spot: "miss" }; // no valid answer: lose a life
+export const PARTY = { lives: 3, maxRounds: 12, shootSeconds: 20, revealSeconds: 9, maxPlayers: 10 };
+
 export function tierFor(share) {
   return TIERS.find((t) => share <= t.max) || TIERS[TIERS.length - 1];
 }

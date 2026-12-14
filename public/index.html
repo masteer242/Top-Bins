@@ -38,6 +38,7 @@
       <div class="stack">
         <button class="btn primary" id="playDaily">Kick off</button>
         <button class="btn ghost" id="playPractice">Practice match</button>
+        <button class="btn party" id="playParty">🥅 Penalty Shootout <span class="pill">ONLINE</span></button>
       </div>
       <p class="foot muted">A fan-made game. Not affiliated with any club, league or other trivia game.</p>
     </section>
@@ -102,8 +103,87 @@
       </div>
       <p class="toast hidden" id="toast">Copied!</p>
     </section>
+
+    <!-- Penalty Shootout (online) -->
+    <section id="party" class="screen">
+      <div class="topbar">
+        <button class="icon" id="pQuit" aria-label="Leave">←</button>
+        <div class="ptitle">PENALTY SHOOTOUT</div>
+        <div class="code" id="pCode"></div>
+      </div>
+
+      <!-- Join / create -->
+      <div id="pJoin" class="pview">
+        <div class="card">
+          <ul class="rules">
+            <li>Everyone gets the same prompt and <b>20 seconds</b> to shoot.</li>
+            <li>No correct answer = <b>missed penalty</b>: lose a ❤️. You start with 3.</li>
+            <li>Same answer as someone else? The keeper reads it: <b>saved</b>, no points, but no life lost.</li>
+            <li>The rarer your answer, the better the penalty:</li>
+          </ul>
+          <div class="tiers" id="shotList"></div>
+          <p class="muted" style="margin:12px 0 0">Last player standing wins. After 12 rounds, the most points wins.</p>
+        </div>
+        <div class="card stack">
+          <label class="label" for="pName">Your name</label>
+          <input id="pName" class="field" maxlength="16" placeholder="e.g. Sonny" autocomplete="nickname" />
+          <button class="btn primary" id="pCreate">Create a room</button>
+          <div class="row gap">
+            <input id="pJoinCode" class="field grow code-in" maxlength="4" placeholder="CODE" autocapitalize="characters" />
+            <button class="btn ghost" id="pJoinBtn">Join</button>
+          </div>
+          <p class="err" id="pErr"></p>
+        </div>
+      </div>
+
+      <!-- Lobby -->
+      <div id="pLobby" class="pview hidden">
+        <div class="card centre">
+          <div class="label">Room code</div>
+          <div class="bigcode" id="pBigCode">----</div>
+          <button class="btn ghost small" id="pInvite">Copy invite link</button>
+        </div>
+        <div class="card"><div class="label">Players</div><div id="pLobbyList" class="plist"></div></div>
+        <button class="btn primary" id="pStart">Start shootout</button>
+        <p class="muted centre-t" id="pWait">Waiting for the host to start…</p>
+      </div>
+
+      <!-- Shooting -->
+      <div id="pShoot" class="pview hidden">
+        <div class="timer"><div id="pBar"></div></div>
+        <div class="clock" id="pClock">20</div>
+        <div class="prompt">
+          <span class="qnum" id="pRound">Round 1</span>
+          <h2 id="pQ">…</h2>
+        </div>
+        <form id="pForm" autocomplete="off">
+          <input id="pAns" type="text" maxlength="60" spellcheck="false" placeholder="Pick your spot…" />
+          <button type="submit" class="btn primary">Take the penalty ⚽</button>
+        </form>
+        <div id="pLocked" class="locked hidden"></div>
+        <div id="pShootList" class="plist"></div>
+      </div>
+
+      <!-- Reveal -->
+      <div id="pReveal" class="pview hidden">
+        <div class="prompt"><span class="qnum" id="pRound2">Round 1</span><h2 id="pQ2" class="smallq">…</h2></div>
+        <div id="pGoals" class="goals"></div>
+        <p class="muted centre-t" id="pCommon"></p>
+        <button class="btn primary" id="pNext">Next penalty →</button>
+        <p class="muted centre-t" id="pNextWait"></p>
+      </div>
+
+      <!-- Over -->
+      <div id="pOver" class="pview hidden">
+        <header class="brand small"><h1 id="pWinner">WINNER</h1><p class="tag">Full time in the shootout</p></header>
+        <div class="card" id="pTable"></div>
+        <button class="btn primary" id="pAgain">Rematch</button>
+        <p class="muted centre-t" id="pAgainWait">Waiting for the host…</p>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="/app.js"></script>
+  <script type="module" src="/party.js"></script>
 </body>
 </html>

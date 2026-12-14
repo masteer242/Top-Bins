@@ -11,6 +11,14 @@ A daily football trivia game: seven prompts, 30 seconds each, and the **rarer** 
 | Header | under 25% | 25 |
 | Tap-in | everything else | 10 |
 
+## Penalty Shootout (online party mode)
+Create a room, share the 4-letter code or invite link, and up to 10 friends join.
+- Everyone gets the same prompt and 20 seconds. You start with 3 lives.
+- No valid answer = missed penalty, lose a life. Same answer as someone else = saved (no points, no life lost).
+- Rarer answers make better penalties: Down the middle 10, Bottom corner 25, In off the post 40, Top corner 60, In off the crossbar 80, Panenka 100.
+- Last player standing wins; after 12 rounds, most points wins.
+- Each room is a `Room` Durable Object using WebSockets (`/api/party/new`, `/api/party/CODE/ws`).
+
 ## How it works
 - `public/` holds the game (HTML, CSS, JS) and `questions.js`, the question bank that the page and the server both use.
 - `src/worker.js` is the Cloudflare Worker. It serves the files and runs a small API:
