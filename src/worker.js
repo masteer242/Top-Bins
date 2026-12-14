@@ -2,7 +2,7 @@
 // and runs online Penalty Shootout rooms over WebSockets (Room).
 import { DurableObject } from "cloudflare:workers";
 import {
-  PROMPTS, dayNumber, promptsForDay, matchAnswer, parsePrompt, shareFor, tierFor,
+  PROMPTS, dayNumber, promptsForDay, matchAnswer, parsePrompt, rateAnswer,
   SHOTS, SAVED, MISSED, PARTY,
 } from "../public/questions.js";
 
@@ -282,8 +282,8 @@ export class Room extends DurableObject {
         continue;
       }
       const answer = parsePrompt(prompt).find((a) => a.key === x.shot.key);
-      const share = shareFor(prompt, answer, s.stats);
-      const shot = SHOTS[tierFor(share).name];
+      const { share, tier } = rateAnswer(prompt, answer, s.stats);
+      const shot = SHOTS[tier.name];
       x.points += shot.pts;
       x.last = { ...shot, answer: x.shot.name, pct: Math.round(share * 1000) / 10 };
     }

@@ -2,14 +2,16 @@
 
 A daily football trivia game: seven prompts, 30 seconds each, and the **rarer** your correct answer, the more you score.
 
-| Tier | Share of players who gave that answer | Points |
+Points depend on how popular your answer is compared with the most common answer to that prompt, so famous answers are easy points even when several of them split the vote.
+
+| Tier | Popularity compared with the top answer | Points |
 |---|---|---|
-| Top Bins | under 0.5% | 100 |
-| Bicycle Kick | under 2% | 80 |
-| Screamer | under 5% | 60 |
-| Volley | under 10% | 40 |
-| Header | under 25% | 25 |
-| Tap-in | everything else | 10 |
+| Tap-in | at least half as popular | 10 |
+| Header | 17–50% | 25 |
+| Volley | 5.5–17% | 40 |
+| Screamer | 1.7–5.5% | 60 |
+| Bicycle Kick | 0.55–1.7% | 80 |
+| Top Bins | under 0.55% | 100 |
 
 ## Penalty Shootout (online party mode)
 Create a room, share the 4-letter code or invite link, and up to 10 friends join.
@@ -28,7 +30,7 @@ Create a room, share the 4-letter code or invite link, and up to 10 friends join
 - Until a prompt has 30 players, rarity is a blend of real counts and the starting guesses in `questions.js`.
 
 ## Adding questions
-Add an object to `PROMPTS` in `public/questions.js`. Each answer is `"Name|popularity|alias|alias"`, with popularity from 5 (everyone says it) to 1 (almost nobody).
+Add an object to `PROMPTS` in `public/questions.js`. Each answer is `"Name|popularity|alias|alias"`, with popularity from 5 (Tap-in: everyone says it) down to 0 (Top Bins: almost nobody).
 
 ## Run and deploy
 ```
