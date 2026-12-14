@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Top Bins — daily football trivia</title>
+  <meta name="description" content="Seven football prompts a day. The rarer your correct answer, the more you score." />
+  <meta name="theme-color" content="#0b3d2e" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main id="app">
+    <!-- Home -->
+    <section id="home" class="screen active">
+      <header class="brand">
+        <div class="goal"><span class="ball">⚽</span></div>
+        <h1>TOP BINS</h1>
+        <p class="tag">Name the answer nobody else thought of.</p>
+      </header>
+
+      <div class="card">
+        <div class="row between">
+          <strong id="dayLabel">Matchday 1</strong>
+          <span class="muted" id="nextIn"></span>
+        </div>
+        <ul class="rules">
+          <li><b>7</b> football prompts, <b>30 seconds</b> each.</li>
+          <li>Every prompt has lots of right answers.</li>
+          <li>The <b>rarer</b> your correct answer, the more you score.</li>
+        </ul>
+        <div class="tiers" id="tierList"></div>
+      </div>
+
+      <div class="stack">
+        <button class="btn primary" id="playDaily">Kick off</button>
+        <button class="btn ghost" id="playPractice">Practice match</button>
+      </div>
+      <p class="foot muted">A fan-made game. Not affiliated with any club, league or other trivia game.</p>
+    </section>
+
+    <!-- Game -->
+    <section id="game" class="screen">
+      <div class="topbar">
+        <button class="icon" id="quit" aria-label="Back to home">←</button>
+        <div class="dots" id="dots"></div>
+        <div class="score" id="liveScore">0</div>
+      </div>
+
+      <div class="timer"><div id="timerBar"></div></div>
+      <div class="clock" id="clock">30</div>
+
+      <div class="prompt">
+        <span class="qnum" id="qnum">Prompt 1 of 7</span>
+        <h2 id="question">…</h2>
+      </div>
+
+      <form id="answerForm" autocomplete="off">
+        <input id="answer" type="text" inputmode="text" autocapitalize="words" spellcheck="false"
+               placeholder="Type your answer…" maxlength="60" />
+        <div class="row gap">
+          <button type="button" class="btn ghost small" id="pass">Pass</button>
+          <button type="submit" class="btn primary grow">Shoot ⚽</button>
+        </div>
+      </form>
+
+      <div id="reveal" class="reveal hidden">
+        <div class="verdict" id="verdict">
+          <span class="vname" id="vName">Top Bins</span>
+          <span class="vpts" id="vPts">+100</span>
+        </div>
+        <p class="vguess" id="vGuess"></p>
+        <p class="muted" id="vShare"></p>
+        <div class="others">
+          <div><span class="label">Most common</span><p id="vCommon"></p></div>
+          <div><span class="label">A rare one you could've had</span><p id="vRare"></p></div>
+        </div>
+        <button class="btn primary" id="next">Next prompt →</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results" class="screen">
+      <header class="brand small">
+        <h1>FULL TIME</h1>
+        <p class="tag" id="resultsSub">Matchday 1</p>
+      </header>
+      <div class="card centre">
+        <div class="big" id="finalScore">0</div>
+        <div class="muted">out of 700</div>
+        <div class="rating" id="rating">Sunday League</div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="card" id="breakdown"></div>
+      <div class="stack">
+        <button class="btn primary" id="share">Copy result</button>
+        <button class="btn ghost" id="again">Practice match</button>
+        <button class="btn ghost" id="home2">Home</button>
+      </div>
+      <p class="toast hidden" id="toast">Copied!</p>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

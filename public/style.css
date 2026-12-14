@@ -1,0 +1,129 @@
+:root {
+  --grass-a: #0b3d2e;
+  --grass-b: #0e4636;
+  --chalk: #f4f7f2;
+  --muted: #a9c3b6;
+  --accent: #f5d90a;
+  --card: rgba(4, 28, 20, 0.72);
+  --line: rgba(244, 247, 242, 0.18);
+  --red: #f87171;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+  color: var(--chalk);
+  background:
+    repeating-linear-gradient(180deg, var(--grass-a) 0 64px, var(--grass-b) 64px 128px);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app { max-width: 520px; margin: 0 auto; padding: 20px 18px 40px; min-height: 100%; }
+.screen { display: none; animation: fade 0.25s ease; }
+.screen.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+h1, h2, .big, .vname, .clock, .rating { font-family: "Bebas Neue", Impact, sans-serif; letter-spacing: 0.03em; font-weight: 400; }
+
+.brand { text-align: center; margin: 18px 0 22px; }
+.brand h1 { font-size: 72px; line-height: 0.9; margin: 8px 0 6px; }
+.brand.small h1 { font-size: 56px; }
+.tag { color: var(--muted); margin: 0; }
+
+/* Little goal frame with a ball tucked into the top corner */
+.goal {
+  width: 120px; height: 62px; margin: 0 auto; position: relative;
+  border: 4px solid var(--chalk); border-bottom: none; border-radius: 3px 3px 0 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,255,255,0.18) 9px 10px),
+    repeating-linear-gradient(0deg, transparent 0 9px, rgba(255,255,255,0.18) 9px 10px);
+}
+.ball { position: absolute; top: 2px; right: 3px; font-size: 22px; animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(2px) rotate(25deg); } }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 16px 18px; margin-bottom: 16px; backdrop-filter: blur(4px);
+}
+.card.centre { text-align: center; }
+.row { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.gap { gap: 10px; }
+.grow { flex: 1; }
+.muted { color: var(--muted); font-size: 14px; }
+.foot { text-align: center; margin-top: 20px; font-size: 12px; }
+
+.rules { padding-left: 18px; margin: 12px 0 14px; line-height: 1.55; }
+.tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tier { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); font-size: 14px; }
+.tier i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+.tier b { font-weight: 800; }
+
+.stack { display: grid; gap: 10px; }
+.btn {
+  appearance: none; border: 0; border-radius: 12px; padding: 15px 18px; font: inherit; font-weight: 800;
+  font-size: 17px; cursor: pointer; transition: transform 0.08s ease, filter 0.15s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--accent); color: #1b1a05; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; color: var(--chalk); border: 2px solid var(--line); }
+.btn.small { padding: 15px 16px; font-size: 15px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Game */
+.topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.icon { background: none; border: 0; color: var(--chalk); font-size: 22px; cursor: pointer; padding: 4px 8px; }
+.dots { flex: 1; display: flex; gap: 6px; justify-content: center; }
+.dot { width: 22px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.18); }
+.dot.now { background: var(--chalk); }
+.score { font-weight: 800; min-width: 44px; text-align: right; color: var(--accent); }
+
+.timer { height: 6px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
+#timerBar { height: 100%; width: 100%; background: var(--accent); transform-origin: left; }
+#timerBar.low { background: var(--red); }
+.clock { text-align: center; font-size: 34px; margin-top: 8px; color: var(--muted); }
+
+.prompt { text-align: center; margin: 10px 0 22px; }
+.qnum { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; }
+.prompt h2 { font-size: 40px; line-height: 1.02; margin: 8px 0 0; }
+
+#answerForm { display: grid; gap: 10px; }
+#answer {
+  width: 100%; padding: 16px; font: inherit; font-size: 19px; border-radius: 12px;
+  border: 2px solid var(--line); background: rgba(0,0,0,0.35); color: var(--chalk); outline: none;
+}
+#answer:focus { border-color: var(--accent); }
+#answer.shake { animation: shake 0.3s; border-color: var(--red); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.reveal { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; text-align: center; animation: fade 0.25s ease; }
+.hidden { display: none !important; }
+.verdict { display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+.vname { font-size: 52px; line-height: 1; }
+.vpts { font-weight: 800; font-size: 22px; }
+.vguess { font-size: 18px; margin: 8px 0 2px; font-weight: 600; }
+.others { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; text-align: left; }
+.others > div { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 12px; }
+.others p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+
+/* Results */
+.big { font-size: 96px; line-height: 0.9; color: var(--accent); }
+.rating { font-size: 32px; margin: 10px 0 12px; }
+.grid { font-size: 28px; letter-spacing: 4px; }
+.bd { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bd:last-child { border-bottom: 0; }
+.bd .q { font-size: 13px; color: var(--muted); grid-column: 1 / -1; }
+.bd .a { font-weight: 600; }
+.bd .t { font-weight: 800; text-align: right; }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--chalk); color: #111; padding: 10px 16px; border-radius: 999px; font-weight: 800; }
+
+@media (max-width: 380px) {
+  .brand h1 { font-size: 60px; }
+  .prompt h2 { font-size: 34px; }
+  .others { grid-template-columns: 1fr; }
+}
